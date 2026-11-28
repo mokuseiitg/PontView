@@ -1,0 +1,21 @@
+root = true
+
+# 全ファイル共通: UTF-8・CRLF
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+
+# ソースは UTF-8（BOM 付き）・4スペース
+[*.{cs,vb}]
+charset = utf-8-bom
+indent_size = 4
+
+# プロジェクト・XML 系は2スペース
+[*.{csproj,vbproj,props,targets,slnx,xml,resx,config,settings}]
+indent_size = 2
+
+# Markdown は行末の空白に意味があることがあるので削らない
+[*.md]
+trim_trailing_whitespace = false

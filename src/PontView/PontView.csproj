@@ -1,0 +1,110 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!--
+      TargetFramework は共通設定（Directory.Build.props）の net10.0-windows を使う。
+      Windows Runtime（Windows.*）の API が必要になったら net10.0-windows10.0.17763.0 などにする（出力が約24MB 増える。T12）
+    -->
+    <UseWindowsForms>true</UseWindowsForms>
+
+    <!--
+      旧版（.NET Framework 4.7.2）と同じ見た目にするための起動設定（ApplicationConfiguration.Initialize が使う）。
+      - 既定フォント: 旧版は日本語 Windows の既定の MS UI Gothic 9pt で画面を作っている（AutoScaleDimensions 6x12）。
+        .NET 10 の既定フォントのままだと、フォームや部品の大きさが変わる
+      - DPI: 旧版はマニフェストが無く DPI 非対応。高 DPI 対応は T9 で行う
+    -->
+    <ApplicationDefaultFont>MS UI Gothic, 9pt</ApplicationDefaultFont>
+    <ApplicationHighDpiMode>DpiUnaware</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+
+    <!-- アプリのアイコン（F42）。tools/make_icon.py で作る。フォームには埋め込みリソースから設定する（AppIcon.cs） -->
+    <ApplicationIcon>PontView.ico</ApplicationIcon>
+
+    <!--
+      バージョン番号（F45）。主.副.ビルド.リビジョン。ビルドは機能の追加・変更（F）と技術課題（T）、リビジョンは不具合の修正（B）を完了にするたびに手で上げる。主・副は区切りの版で上げる。設定の互換性がなくなるときは副を上げる。
+      SDK が製品バージョンの後ろに付ける「+コミットの番号」は、分かりにくいので付けない
+    -->
+    <Version>0.2.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ビルド日（F45）。バージョン情報に出す。ビルドのたびに変わるので、本体はビルドのたびにコンパイルし直す -->
+    <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::Now.ToString('yyyy/MM/dd HH:mm'))" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="PontView.ico" LogicalName="PontView.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- WebP のデコードに使う SkiaSharp（Skia: BSD-3、SkiaSharp: MIT）。GDI+ は WebP を読めない。描画は CPU のみ（B10） -->
+    <PackageReference Include="SkiaSharp" Version="4.153.1" />
+    <!--
+      動画の再生に使う LibVLCSharp（LGPL-2.1、動的リンク）。VLC 本体は同梱せず、利用者の PC にある VLC（64 ビット版）を読み込む（F18）。
+      LibVLCSharp.WinForms の VideoView は、破棄しても窓が残るので使わない（Panel の窓を描き先にする）
+    -->
+    <PackageReference Include="LibVLCSharp" Version="3.9.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PontView.Archive\PontView.Archive.csproj" />
+    <ProjectReference Include="..\PontView.FolderView\PontView.FolderView.csproj" />   <!-- ツリーの部品と閲覧項目（T16） -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 書庫の読み込みに使う 7-Zip 25.01（x64）。exe の隣にコピーし、ArchiveHelper.LibraryPath の既定（exe のフォルダの 7z.dll。B41）で読み込む -->
+    <None Include="..\..\lib\7-Zip\x64\7z.dll" Link="7z.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\lib\7-Zip\x64\License.txt" Link="7-Zip-License.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 検索に使う Everything SDK 1.4.1.1022 の DLL（x64、MIT）。exe の隣にコピーし、EverythingClient が exe のフォルダから読む（F38）。Everything 本体は同梱しない -->
+    <None Include="..\..\lib\Everything\x64\Everything64.dll" Link="Everything64.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\lib\Everything\x64\License.txt" Link="Everything-SDK-License.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <!--
+    Release でビルドしたら、配布物のコピー元 release/PontView/（リポジトリ直下、git 管理外）を作り直す（T19）。
+    - ビルドの出力から、ここに書いた名前・場所の物だけを写す。config/・temp/ など利用者のデータは入れない
+    - runtimes は Windows の x64 で読まれる物（win と win-x64 の DLL）だけ。osx・arm64・x86 と libSkiaSharp.pdb（96MB）は入れない
+    - 古い中身は消してから写す（ミラー）。このフォルダの exe を起動したままだと消せず、ビルドがエラーになる
+  -->
+  <Target Name="UpdateReleaseFolder" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <ReleaseDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\release\PontView\'))</ReleaseDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- 直下に置く物。pdb は自前の 4 つだけ（例外のスタックトレースに行番号を出すため） -->
+      <ReleaseRootFile Include="$(OutDir)PontView.exe;$(OutDir)*.dll;$(OutDir)PontView.deps.json;$(OutDir)PontView.runtimeconfig.json" />
+      <ReleaseRootFile Include="$(OutDir)PontView.pdb;$(OutDir)PontView.Archive.pdb;$(OutDir)PontView.Items.pdb;$(OutDir)PontView.FolderView.pdb" />
+      <ReleaseRootFile Include="$(OutDir)*License*.txt;$(MSBuildThisFileDirectory)..\..\LICENSE.txt" />
+      <!-- runtimes の下に置く物（出力と同じ構成のまま） -->
+      <ReleaseWinFile Include="$(OutDir)runtimes\win\**\*.dll" />
+      <ReleaseWinX64File Include="$(OutDir)runtimes\win-x64\native\*.dll" />
+    </ItemGroup>
+
+    <!-- 消せないとき（exe の起動中）は、RemoveDir の「アクセス拒否」だけでは分かりにくいので、対処をエラーで示す -->
+    <RemoveDir Directories="$(ReleaseDir)" ContinueOnError="true" />
+    <Error Condition="Exists('$(ReleaseDir)')" Text="リリース用フォルダ $(ReleaseDir) を消せなかった。このフォルダの PontView.exe を起動していれば閉じてから、もう一度ビルドする" />
+    <Copy SourceFiles="@(ReleaseRootFile)" DestinationFolder="$(ReleaseDir)" />
+    <Copy SourceFiles="@(ReleaseWinFile)" DestinationFolder="$(ReleaseDir)runtimes\win\%(RecursiveDir)" />
+    <Copy SourceFiles="@(ReleaseWinX64File)" DestinationFolder="$(ReleaseDir)runtimes\win-x64\native\" />
+    <Message Importance="high" Text="リリース用フォルダを更新した: $(ReleaseDir)" />
+  </Target>
+
+</Project>

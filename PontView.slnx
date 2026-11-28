@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <!-- 各プロジェクトは x64 の構成だけを持つ（Directory.Build.props）。明示しないと Visual Studio は Any CPU を割り当てる -->
+    <Project Path="src/PontView/PontView.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/PontView.Items/PontView.Items.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/PontView.FolderView/PontView.FolderView.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/PontView.Archive/PontView.Archive.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+</Solution>

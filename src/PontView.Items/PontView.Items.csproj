@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    閲覧項目の層（T16。T4 の閲覧項目・T18 の一覧の列挙を含む）。
+    フォルダ・書庫・書庫の中・シェルの最上位を ViewItem として扱う。WinForms に依存しない（ほかのソフトでも使い回せるようにする）。
+    ファイルシステムの列挙は .NET、シェルにしかできないこと（最上位・仮想フォルダ・アイコン）だけ Vanara を使う。
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- シェル（IShellItem など）の宣言。MIT。版は固定し、上げるときは T16 の段階 2・4 の確かめをやり直す -->
+    <PackageReference Include="Vanara.Windows.Shell" Version="5.0.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PontView.Archive\PontView.Archive.csproj" />
+  </ItemGroup>
+
+</Project>

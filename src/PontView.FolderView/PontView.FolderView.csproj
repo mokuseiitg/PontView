@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    フォルダのツリーと一覧の部品（T16。WinForms のコントロール）。PontView の本体に依存しないので、ほかのソフトでもファイラとして使い回せる。
+    ツリーは Win32 の TreeView を使わず、仮想モードの ListView で木を描く（件数によらず速い）。項目は PontView.Items の ViewItem。
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PontView.Items\PontView.Items.csproj" />
+  </ItemGroup>
+
+</Project>

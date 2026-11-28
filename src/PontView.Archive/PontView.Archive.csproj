@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    書庫（zip・7z・rar）の目録を読むライブラリ。旧リポジトリの ArchiveHelperDll を移植したもの。
+    7z.dll（x64）は実行時に ArchiveHelper.LibraryPath で指定する。
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 旧版と同じ版に揃え、移行前後で挙動が変わらないようにする（更新は別イシュー） -->
+    <PackageReference Include="Squid-Box.SevenZipSharp" Version="1.5.0.366" />
+  </ItemGroup>
+
+</Project>
