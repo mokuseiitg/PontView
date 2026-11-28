@@ -26,7 +26,7 @@
       バージョン番号（F45）。主.副.ビルド.リビジョン。ビルドは機能の追加・変更（F）と技術課題（T）、リビジョンは不具合の修正（B）を完了にするたびに手で上げる。主・副は区切りの版で上げる。設定の互換性がなくなるときは副を上げる。
       SDK が製品バージョンの後ろに付ける「+コミットの番号」は、分かりにくいので付けない
     -->
-    <Version>0.2.0.0</Version>
+    <Version>0.2.0.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
@@ -92,10 +92,12 @@
       <!-- 直下に置く物。pdb は自前の 4 つだけ（例外のスタックトレースに行番号を出すため） -->
       <ReleaseRootFile Include="$(OutDir)PontView.exe;$(OutDir)*.dll;$(OutDir)PontView.deps.json;$(OutDir)PontView.runtimeconfig.json" />
       <ReleaseRootFile Include="$(OutDir)PontView.pdb;$(OutDir)PontView.Archive.pdb;$(OutDir)PontView.Items.pdb;$(OutDir)PontView.FolderView.pdb" />
-      <ReleaseRootFile Include="$(OutDir)*License*.txt;$(MSBuildThisFileDirectory)..\..\LICENSE.txt" />
+      <ReleaseRootFile Include="$(OutDir)*License*.txt;$(MSBuildThisFileDirectory)..\..\LICENSE.txt;$(MSBuildThisFileDirectory)..\..\THIRD-PARTY-NOTICES.md" />
       <!-- runtimes の下に置く物（出力と同じ構成のまま） -->
       <ReleaseWinFile Include="$(OutDir)runtimes\win\**\*.dll" />
       <ReleaseWinX64File Include="$(OutDir)runtimes\win-x64\native\*.dll" />
+      <!-- LGPL のライブラリのために、LGPL・GPL の全文を licenses の下に置く（B67） -->
+      <ReleaseLicenseFile Include="$(MSBuildThisFileDirectory)..\..\licenses\*.txt" />
     </ItemGroup>
 
     <!-- 消せないとき（exe の起動中）は、RemoveDir の「アクセス拒否」だけでは分かりにくいので、対処をエラーで示す -->
@@ -104,6 +106,7 @@
     <Copy SourceFiles="@(ReleaseRootFile)" DestinationFolder="$(ReleaseDir)" />
     <Copy SourceFiles="@(ReleaseWinFile)" DestinationFolder="$(ReleaseDir)runtimes\win\%(RecursiveDir)" />
     <Copy SourceFiles="@(ReleaseWinX64File)" DestinationFolder="$(ReleaseDir)runtimes\win-x64\native\" />
+    <Copy SourceFiles="@(ReleaseLicenseFile)" DestinationFolder="$(ReleaseDir)licenses\" />
     <Message Importance="high" Text="リリース用フォルダを更新した: $(ReleaseDir)" />
   </Target>
 

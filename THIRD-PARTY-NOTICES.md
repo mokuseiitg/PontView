@@ -15,3 +15,4 @@ PontView は次のソフトウェアを使っています。PontView 自身の�
 
 - 7-Zip の 7z.dll の RAR を扱う部分には、unRAR のライセンスの制限があります（RAR 形式と互換のある圧縮ソフトを作るために使ってはいけない）。詳しくは 7-Zip のライセンス文を読んでください。
 - LGPL のライブラリ（7-Zip・SevenZipSharp・LibVLCSharp）は、別の DLL のまま使っています。利用者は、同じ名前の DLL に差し替えて使えます。
+- LGPL・GPL の全文は `licenses/` にあります（`LGPL-2.1.txt`: 7-Zip・LibVLCSharp、`LGPL-3.0.txt` と `GPL-3.0.txt`: SevenZipSharp）。
